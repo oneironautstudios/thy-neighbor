@@ -1,4 +1,8 @@
-# Third-party 3D models — Thy Neighbor
+# Thy Neighbor credits
+
+Developer: Johnny Peña
+
+# Third-party 3D models
 
 Every 3D model in the city and every resident is third-party and free for commercial use.
 
@@ -23,3 +27,5 @@ The flat ground tiles, pond, runway and road plane are still simple Unity cubes,
 
 ## Font
 Open Sans is used under the SIL Open Font License; see [OpenSans-LICENSE.txt](OpenSans-LICENSE.txt).
+
+Noto Sans Symbols and Noto Sans Symbols 2 are used under the SIL Open Font License; see [NotoSansSymbols-LICENSE.txt](NotoSansSymbols-LICENSE.txt).
