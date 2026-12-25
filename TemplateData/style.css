@@ -1,25 +1,29 @@
-body { padding: 0; margin: 0 }
-#unity-container { position: absolute }
-#unity-container.unity-desktop { left: 50%; top: 50%; transform: translate(-50%, -50%) }
-#unity-container.unity-mobile { position: fixed; width: 100%; height: 100% }
-#unity-canvas { background: #1F1F20 }
-.unity-mobile #unity-canvas { width: 100%; height: 100% }
-#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none }
-#unity-logo { width: 154px; height: 130px; background: url('unity-logo-dark.png') no-repeat center }
-#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-dark.png') no-repeat center }
-#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-dark.png') no-repeat center }
-#unity-footer { position: relative }
-.unity-mobile #unity-footer { display: none }
-#unity-logo-title-footer { float:left; width: 102px; height: 38px; background: url('unity-logo-title-footer.png') no-repeat center }
-#unity-build-title { float: right; margin-right: 10px; line-height: 38px; font-family: arial; font-size: 18px }
-#unity-fullscreen-button { cursor:pointer; float: right; width: 38px; height: 38px; background: url('fullscreen-button.png') no-repeat center }
-#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }
+html, body { padding: 0; margin: 0; height: 100%; background: #0b0e1f; overflow: hidden; overscroll-behavior: none; }
+body { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; color: #dfe6ff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-#unity-canvas { touch-action: none; }
+/* computer: a phone-shaped window in the middle of the page */
+#stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: radial-gradient(120% 80% at 50% 30%, #1b2150 0%, #0b0e1f 60%); }
+#unity-container { position: relative; overflow: hidden; border-radius: 38px; background: #0e1126;
+  box-shadow: 0 0 0 10px #05060d, 0 0 0 11px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); }
+#unity-canvas { display: block; width: 100%; height: 100%; background: #0e1126; touch-action: none; outline: none; }
+#credits { font-size: 12px; opacity: .55; margin-top: 12px; }
+#credits a { color: inherit; }
+
+/* phone: the game fills the screen, upright */
+.phone #stage { background: #0e1126; gap: 0; }
+.phone #unity-container { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+.phone #credits { display: none; }
+
+#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; text-align: center; }
+#loading-title { font-size: 22px; font-weight: 600; letter-spacing: .02em; margin-bottom: 14px; }
+#unity-progress-bar-empty { width: 160px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.15); overflow: hidden; margin: 0 auto; }
+#unity-progress-bar-full { width: 0%; height: 100%; background: #8ab4ff; border-radius: 2px; transition: width .2s; }
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); padding: 10px; display: none; font-size: 13px; }
+
 #rotate-notice { display: none; }
-.phone #unity-container.unity-mobile { inset: 0; width: 100%; height: 100%; height: 100dvh; }
-.phone #unity-canvas { width: 100%; height: 100%; }
-@media (orientation: portrait) {
-  .phone #rotate-notice { display: flex; position: fixed; inset: 0; z-index: 100; background: #19202d; color: white; font: 17px system-ui, sans-serif; align-items: center; justify-content: center; flex-direction: column; gap: 12px; text-align: center; padding: 24px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .phone #rotate-notice { display: flex; position: fixed; inset: 0; z-index: 100; background: #0e1126; color: white; font-size: 17px;
+    align-items: center; justify-content: center; flex-direction: column; gap: 12px; text-align: center; padding: 24px; }
   .phone #rotate-notice strong { font-size: 23px; }
 }
