@@ -9,10 +9,19 @@
     <meta name="theme-color" content="#0e1126">
     <title>Thy Neighbor</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=halo1">
+    <link rel="stylesheet" href="TemplateData/style.css?v=halo2">
   </head>
   <body>
     <div id="rotate-notice" role="status"><strong>Turn your phone upright</strong><span>Thy Neighbor plays in portrait.</span></div>
+    <div id="mic-gate" role="dialog" aria-modal="true">
+      <div class="card">
+        <div class="title">Thy Neighbor</div>
+        <p id="mic-text">You talk to your neighbours with your voice. Allow the microphone so you can speak to them.</p>
+        <button id="mic-allow" type="button">Allow microphone</button>
+        <button id="mic-skip" type="button" class="quiet">Continue without microphone</button>
+        <a class="credits" href="credits.html" target="_blank" rel="noopener">Credits</a>
+      </div>
+    </div>
     <div id="stage">
       <div id="unity-container">
         <canvas id="unity-canvas" tabindex="-1"></canvas>
@@ -22,7 +31,6 @@
         </div>
         <div id="unity-warning"> </div>
       </div>
-      <div id="credits"><a href="credits.html" target="_blank" rel="noopener">Credits</a></div>
     </div>
     <script>
       var canvas = document.querySelector("#unity-canvas");
@@ -30,16 +38,7 @@
       var isPhone = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || new URLSearchParams(location.search).get('phonepreview') === '1';
       if (isPhone) document.body.classList.add('phone');
 
-      // The game is laid out for a phone held upright (390 × 844, like the Unity simulator).
-      // On a phone it fills the screen; on a computer it is shown as a phone-shaped window.
-      function layout() {
-        if (isPhone) { container.style.width = ''; container.style.height = ''; return; }
-        var h = Math.min(window.innerHeight - 56, 932), w = Math.round(h * 390 / 844);
-        if (w > window.innerWidth - 32) { w = window.innerWidth - 32; h = Math.round(w * 844 / 390); }
-        container.style.width = w + 'px'; container.style.height = h + 'px';
-      }
-      layout(); window.addEventListener('resize', layout);
-
+      // The game always fills the whole screen (no frame), on phones and computers alike.
       function unityShowBanner(msg, type) {
         var warningBanner = document.querySelector("#unity-warning");
         function update() { warningBanner.style.display = warningBanner.children.length ? 'block' : 'none'; }
@@ -49,15 +48,37 @@
         update();
       }
 
-      // Ask for the microphone the first time the page is touched, so holding the mic button later just works.
-      function primeMicrophone() {
+      // Before the game: ask for the microphone (and, where the browser has its own, speech-recognition permission) with a real tap.
+      (function () {
+        var gate = document.getElementById('mic-gate'), text = document.getElementById('mic-text');
+        var allow = document.getElementById('mic-allow'), skip = document.getElementById('mic-skip');
         var st = window.__tnMic || (window.__tnMic = {});
-        if (st.granted || st.asked || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-        st.asked = true;
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-          st.granted = true; stream.getTracks().forEach(function (t) { t.stop(); });
-        }).catch(function () { st.asked = false; });
-      }
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var inApp = /FBAN|FBAV|Instagram|Line\/|GSA\/|Snapchat|TikTok|; wv\)/i.test(navigator.userAgent);
+        function close() { gate.style.display = 'none'; }
+        function say(msg, ok) { text.innerHTML = msg; allow.style.display = ok ? '' : 'none'; skip.textContent = 'Continue'; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !SR || inApp) {
+          say('This browser can\'t turn your voice into words.<br>Open this page in <b>Safari</b> on iPhone or <b>Chrome</b> on Android to use the microphone.', false);
+        }
+        skip.onclick = close;
+        allow.onclick = function () {
+          allow.disabled = true; allow.textContent = 'Waiting for your answer…';
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            st.granted = true; stream.getTracks().forEach(function (t) { t.stop(); });
+            // start speech recognition once so the browser also asks for that permission now, not mid-game
+            try {
+              var r = new SR(); r.lang = navigator.language || 'en-US';
+              r.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say('Speech recognition is turned off for this browser. On iPhone, turn on <b>Siri &amp; Dictation</b> in Settings, then reload.', false); };
+              r.start(); setTimeout(function () { try { r.abort(); } catch (e) {} }, 600);
+            } catch (e) {}
+            text.innerHTML = 'Microphone on ✓'; allow.style.display = 'none'; skip.style.display = 'none';
+            setTimeout(close, 700);
+          }).catch(function () {
+            allow.disabled = false; allow.textContent = 'Try again';
+            say('The microphone was blocked. Tap the <b>aA</b> or lock icon next to the address, allow the <b>Microphone</b>, then tap Try again.', true);
+          });
+        };
+      })();
 
       var buildUrl = "BuildHalo1";
       var config = {
@@ -71,7 +92,7 @@
         productVersion: "1.1",
         showBanner: unityShowBanner,
       };
-      if (isPhone) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
       document.querySelector("#unity-loading-bar").style.display = "block";
       var script = document.createElement("script");
@@ -81,8 +102,6 @@
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
         }).then(function (unityInstance) {
           document.querySelector("#unity-loading-bar").style.display = "none";
-          window.addEventListener('pointerup', primeMicrophone, { once: true });
-          window.addEventListener('touchend', primeMicrophone, { once: true });
         }).catch(function (message) { alert(message); });
       };
       document.body.appendChild(script);

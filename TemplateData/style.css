@@ -1,19 +1,9 @@
-html, body { padding: 0; margin: 0; height: 100%; background: #0b0e1f; overflow: hidden; overscroll-behavior: none; }
-body { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; color: #dfe6ff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html, body { padding: 0; margin: 0; width: 100%; height: 100%; background: #0e1126; overflow: hidden; overscroll-behavior: none; }
+body { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; color: #dfe6ff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 
-/* computer: a phone-shaped window in the middle of the page */
-#stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  background: radial-gradient(120% 80% at 50% 30%, #1b2150 0%, #0b0e1f 60%); }
-#unity-container { position: relative; overflow: hidden; border-radius: 38px; background: #0e1126;
-  box-shadow: 0 0 0 10px #05060d, 0 0 0 11px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); }
+/* the game fills the whole screen, no frame */
+#stage, #unity-container { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; }
 #unity-canvas { display: block; width: 100%; height: 100%; background: #0e1126; touch-action: none; outline: none; }
-#credits { font-size: 12px; opacity: .55; margin-top: 12px; }
-#credits a { color: inherit; }
-
-/* phone: the game fills the screen, upright */
-.phone #stage { background: #0e1126; gap: 0; }
-.phone #unity-container { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
-.phone #credits { display: none; }
 
 #unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; text-align: center; }
 #loading-title { font-size: 22px; font-weight: 600; letter-spacing: .02em; margin-bottom: 14px; }
@@ -21,9 +11,23 @@ body { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-seri
 #unity-progress-bar-full { width: 0%; height: 100%; background: #8ab4ff; border-radius: 2px; transition: width .2s; }
 #unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); padding: 10px; display: none; font-size: 13px; }
 
+/* microphone step before the game */
+#mic-gate { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(8,10,24,.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#mic-gate .card { width: 100%; max-width: 340px; padding: 26px 22px 18px; border-radius: 24px; text-align: center;
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+#mic-gate .title { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+#mic-gate p { font-size: 15px; line-height: 1.45; color: rgba(223,230,255,.85); margin: 0 0 18px; }
+#mic-gate button { display: block; width: 100%; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 600; padding: 14px; cursor: pointer; }
+#mic-allow { color: #0b0e1f; background: linear-gradient(180deg, #a9c8ff, #6e9cff); box-shadow: 0 6px 20px rgba(110,156,255,.45); }
+#mic-allow:disabled { opacity: .7; }
+#mic-gate .quiet { margin-top: 8px; background: transparent; color: rgba(223,230,255,.6); font-weight: 500; font-size: 14px; }
+
 #rotate-notice { display: none; }
-@media (orientation: landscape) and (max-height: 520px) {
-  .phone #rotate-notice { display: flex; position: fixed; inset: 0; z-index: 100; background: #0e1126; color: white; font-size: 17px;
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  #rotate-notice { display: flex; position: fixed; inset: 0; z-index: 100; background: #0e1126; color: white; font-size: 17px;
     align-items: center; justify-content: center; flex-direction: column; gap: 12px; text-align: center; padding: 24px; }
-  .phone #rotate-notice strong { font-size: 23px; }
+  #rotate-notice strong { font-size: 23px; }
 }
+#mic-gate .credits { display: inline-block; margin-top: 10px; font-size: 12px; color: rgba(223,230,255,.45); }
